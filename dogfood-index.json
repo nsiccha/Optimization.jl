@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/Optimization.jl",
     "ref": "dogfood",
-    "sha": "c854b5db92d5b2e8dc86a197d63670642847badf"
+    "sha": "13c4f3c5aa70b88e212f9960a7d50a0f474fe2a2"
   },
   "upstream": {
     "repo": "SciML/Optimization.jl",
     "ref": "master",
     "sha": "820b94503d305f641060c4d11cb4f18efc7f2967"
   },
-  "prepared_at": "2026-11-28T13:29:01Z",
+  "prepared_at": "2026-12-02T17:45:04Z",
   "problems": [
     {
       "id": "first-order-hessian",
@@ -259,6 +259,44 @@
           "result": "passed",
           "detail": "3 checks passed with OptimizationMadNLP 2.3.3 and MadNLP 0.11.0, covering the resolved minor version, successful termination and the expected boundary solution. Tested dogfood commit 586bf50360655f1725a369e01a290292066685b3.",
           "julia": "1.10.12"
+        }
+      ]
+    },
+    {
+      "id": "docstringextensions-010",
+      "role": "fix",
+      "title": "Allow DocStringExtensions 0.10 in OptimizationBase",
+      "summary": "The OptimizationBase compatibility bound excludes DocStringExtensions 0.10. Widen it while retaining the existing 0.9.5 range.",
+      "repairs": [],
+      "upstream_refs": [],
+      "fix": {
+        "branch": "compat-docstringextensions-010",
+        "commits": [
+          {
+            "sha": "9aea84af36c6d70824527efa8bfffe159f585009",
+            "title": "Allow DocStringExtensions 0.10",
+            "original": [
+              "13c4f3c5aa70b88e212f9960a7d50a0f474fe2a2"
+            ]
+          }
+        ],
+        "why_together": "One compatibility entry changes. The upstream topic contains only this change; the maintained branch preserves its existing repairs."
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "820b94503d305f641060c4d11cb4f18efc7f2967",
+          "julia": "1.10.12",
+          "bounds": "DocStringExtensions 0.10.2 forced through its exact source",
+          "tests": [
+            "Consumer precompile with WarmupHMC and Pathfinder",
+            "Render docstrings from OptimizationBase, SciMLBase, EnsembleAnalysis, SciMLOperators and SparseConnectivityTracer",
+            "Construct and evaluate an OptimizationProblem",
+            "Load WarmupHMC and PathfinderDynamicHMCExt"
+          ],
+          "result": "passed",
+          "detail": "718 named assertions passed: 712 documentation assertions for 711 entries, two construction checks, four downstream load checks. Consumer precompile checked 187 packages with zero tolerated failures. Both SciMLBase and OptimizationBase bounds were widened, and upstream SciMLOperators and SparseConnectivityTracer sources already allowing 0.10 were selected. Full package suites and AD backend coverage were not run. Tested SciMLBase 2b957c12f4b7b48ab835bc1ce0f28435e146489f and Optimization dogfood 13c4f3c5aa70b88e212f9960a7d50a0f474fe2a2."
         }
       ]
     }
