@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/Optimization.jl",
     "ref": "dogfood",
-    "sha": "13c4f3c5aa70b88e212f9960a7d50a0f474fe2a2"
+    "sha": "20b0bb15f3f6b6a82eb4395bc8dc80deab67d4f2"
   },
   "upstream": {
     "repo": "SciML/Optimization.jl",
     "ref": "master",
     "sha": "820b94503d305f641060c4d11cb4f18efc7f2967"
   },
-  "prepared_at": "2026-12-02T17:45:04Z",
+  "prepared_at": "2026-12-03T03:33:04Z",
   "problems": [
     {
       "id": "first-order-hessian",
@@ -297,6 +297,44 @@
           ],
           "result": "passed",
           "detail": "718 named assertions passed: 712 documentation assertions for 711 entries, two construction checks, four downstream load checks. Consumer precompile checked 187 packages with zero tolerated failures. Both SciMLBase and OptimizationBase bounds were widened, and upstream SciMLOperators and SparseConnectivityTracer sources already allowing 0.10 were selected. Full package suites and AD backend coverage were not run. Tested SciMLBase 2b957c12f4b7b48ab835bc1ce0f28435e146489f and Optimization dogfood 13c4f3c5aa70b88e212f9960a7d50a0f474fe2a2."
+        }
+      ]
+    },
+    {
+      "id": "docstringextensions-010-umbrella",
+      "role": "fix",
+      "title": "Allow DocStringExtensions 0.10 in the Optimization umbrella",
+      "summary": "The root Optimization package still restricted DocStringExtensions to 0.9.5 after OptimizationBase accepted 0.10. Extend the root compatibility range to 0.9.5, 0.10 so consumers can combine the umbrella with packages requiring 0.10.2.",
+      "repairs": [],
+      "upstream_refs": [],
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "20b0bb15f3f6b6a82eb4395bc8dc80deab67d4f2",
+            "title": "Allow DocStringExtensions 0.10 in the Optimization umbrella",
+            "original": [
+              "20b0bb15f3f6b6a82eb4395bc8dc80deab67d4f2"
+            ]
+          }
+        ],
+        "why_together": "One compatibility entry in the root Project.toml changes. All existing maintained-branch repairs are retained."
+      },
+      "depends_on": [
+        "docstringextensions-010"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "13c4f3c5aa70b88e212f9960a7d50a0f474fe2a2",
+          "julia": "1.10.12",
+          "bounds": "DocStringExtensions 0.10.2, Optimization 5.9.1, OptimizationBase 5.10.2, OptimizationOptimJL 0.4.23, WarmupHMC 0.3.33",
+          "tests": [
+            "Unmodified consumer resolution fails at the root DocStringExtensions bound; the one-line repair resolves",
+            "Load the umbrella and WarmupHMC, render the module README, and solve a quadratic with an explicit gradient"
+          ],
+          "result": "passed",
+          "detail": "11 assertions passed. The unmodified source failed resolution and the repaired source resolved with the same explicit dependency-source closure. The umbrella README rendered 7481 bytes and the optimizer reached the analytic solution. Full package suites and AD backend acceptance were not run."
         }
       ]
     }
