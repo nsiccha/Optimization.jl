@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/Optimization.jl",
     "ref": "dogfood",
-    "sha": "20b0bb15f3f6b6a82eb4395bc8dc80deab67d4f2"
+    "sha": "21a400f3a79a5bd14cefd8249548766cbe787877"
   },
   "upstream": {
     "repo": "SciML/Optimization.jl",
     "ref": "master",
-    "sha": "820b94503d305f641060c4d11cb4f18efc7f2967"
+    "sha": "836a0b60a75f7c8525204329b75b616f02792fff"
   },
-  "prepared_at": "2026-12-03T03:33:04Z",
+  "prepared_at": "2026-12-05T12:19:47Z",
   "problems": [
     {
       "id": "first-order-hessian",
@@ -48,6 +48,15 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "836a0b60a75f7c8525204329b75b616f02792fff",
+          "julia": "1.10.12",
+          "tests": [
+            "OptimizationOptimJL/test/core_tests.jl — Issue #893: no dense Hessian buffer for first-order methods"
+          ],
+          "result": "passed",
+          "detail": "11 checks passed with Optim 2.3.2. L-BFGS, conjugate gradient and gradient descent each allocated less than one dense Hessian after warmup. Newton still evaluated its Hessian. Tested dogfood commit 21a400f3a79a5bd14cefd8249548766cbe787877."
+        },
         {
           "base": "820b94503d305f641060c4d11cb4f18efc7f2967",
           "julia": "1.10.12",
@@ -122,6 +131,18 @@
       "requires": [],
       "validation": [
         {
+          "base": "836a0b60a75f7c8525204329b75b616f02792fff",
+          "julia": "1.10.12",
+          "tests": [
+            "OptimizationBase/test/AD/adtests.jl — AutoEnzyme: in-place products from a user cons_j, the out-of-place two-constraint block, out-of-place gradient wiring and the Hessian batch cap",
+            "OptimizationBase/test/AD/adtests.jl — AutoEnzyme constraint products; out-of-place products through an AD Jacobian, matrix-shaped x",
+            "OptimizationBase/test/AD/adtests.jl — constraint Jacobian products",
+            "OptimizationBase/test/AD — enzyme_lagrangian_hessian.jl, enzyme_oop_hessian_products.jl, despecialize_enzyme.jl, unused_preparations.jl"
+          ],
+          "result": "passed",
+          "detail": "333 checks passed with Enzyme 0.13.221, among them the 29 checks of the two test sets the correction from pull request #1419 adds. 6 further checks that upstream marks as broken stayed broken. The run used an environment narrower than the complete AD test group: OptimizationBase with Enzyme, ForwardDiff, ReverseDiff, FiniteDiff and Zygote, without ModelingToolkit, Symbolics, Tracker or Manifolds. The six commits of ours reproduced the tested tree when applied to upstream master. Tested dogfood commit 21a400f3a79a5bd14cefd8249548766cbe787877."
+        },
+        {
           "base": "820b94503d305f641060c4d11cb4f18efc7f2967",
           "julia": "1.10.12",
           "tests": [
@@ -193,6 +214,15 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "836a0b60a75f7c8525204329b75b616f02792fff",
+          "julia": "1.10.12",
+          "tests": [
+            "OptimizationBase/test/AD/adtests.jl — one constraint tests, AutoEnzyme: in-place constraint VJP with a caller-owned multiplier"
+          ],
+          "result": "passed",
+          "detail": "All 10 checks of the in-place one-constraint AutoEnzyme block passed with Enzyme 0.13.221. The pullback produced the correct derivative and the original multiplier retained its value. Tested dogfood commit 21a400f3a79a5bd14cefd8249548766cbe787877."
+        },
         {
           "base": "820b94503d305f641060c4d11cb4f18efc7f2967",
           "julia": "1.10.12",
