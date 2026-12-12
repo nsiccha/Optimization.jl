@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/Optimization.jl",
     "ref": "dogfood",
-    "sha": "21a400f3a79a5bd14cefd8249548766cbe787877"
+    "sha": "c1656ee1763341eadb4c644011d9804cf703e638"
   },
   "upstream": {
     "repo": "SciML/Optimization.jl",
     "ref": "master",
-    "sha": "836a0b60a75f7c8525204329b75b616f02792fff"
+    "sha": "1e6da765a42f4cdac24e6afda3aa53a3a913a070"
   },
-  "prepared_at": "2026-12-05T12:19:47Z",
+  "prepared_at": "2026-12-12T19:44:11Z",
   "problems": [
     {
       "id": "first-order-hessian",
@@ -48,6 +48,15 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "1e6da765a42f4cdac24e6afda3aa53a3a913a070",
+          "tests": [
+            "OptimizationOptimJL/test/core_tests.jl — Issue #893: no dense Hessian buffer for first-order methods"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 354 checks with 6 marked broken in the tests. The six local patches replayed onto upstream with the same tree as the merge. Tested dogfood commit c1656ee1763341eadb4c644011d9804cf703e638.",
+          "julia": "1.10.12"
+        },
         {
           "base": "836a0b60a75f7c8525204329b75b616f02792fff",
           "julia": "1.10.12",
@@ -130,6 +139,18 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "1e6da765a42f4cdac24e6afda3aa53a3a913a070",
+          "tests": [
+            "OptimizationBase/test/AD/adtests.jl — AutoEnzyme: in-place products from a user cons_j, the out-of-place two-constraint block, out-of-place gradient wiring and the Hessian batch cap",
+            "OptimizationBase/test/AD/adtests.jl — AutoEnzyme constraint products; out-of-place products through an AD Jacobian, matrix-shaped x",
+            "OptimizationBase/test/AD/adtests.jl — constraint Jacobian products",
+            "OptimizationBase/test/AD — enzyme_lagrangian_hessian.jl, enzyme_oop_hessian_products.jl, despecialize_enzyme.jl, unused_preparations.jl"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 354 checks with 6 marked broken in the tests. The six local patches replayed onto upstream with the same tree as the merge. Tested dogfood commit c1656ee1763341eadb4c644011d9804cf703e638.",
+          "julia": "1.10.12"
+        },
         {
           "base": "836a0b60a75f7c8525204329b75b616f02792fff",
           "julia": "1.10.12",
@@ -214,6 +235,15 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "1e6da765a42f4cdac24e6afda3aa53a3a913a070",
+          "tests": [
+            "OptimizationBase/test/AD/adtests.jl — one constraint tests, AutoEnzyme: in-place constraint VJP with a caller-owned multiplier"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 354 checks with 6 marked broken in the tests. The six local patches replayed onto upstream with the same tree as the merge. Tested dogfood commit c1656ee1763341eadb4c644011d9804cf703e638.",
+          "julia": "1.10.12"
+        },
         {
           "base": "836a0b60a75f7c8525204329b75b616f02792fff",
           "julia": "1.10.12",
@@ -328,13 +358,18 @@
           "result": "passed",
           "detail": "718 named assertions passed: 712 documentation assertions for 711 entries, two construction checks, four downstream load checks. Consumer precompile checked 187 packages with zero tolerated failures. Both SciMLBase and OptimizationBase bounds were widened, and upstream SciMLOperators and SparseConnectivityTracer sources already allowing 0.10 were selected. Full package suites and AD backend coverage were not run. Tested SciMLBase 2b957c12f4b7b48ab835bc1ce0f28435e146489f and Optimization dogfood 13c4f3c5aa70b88e212f9960a7d50a0f474fe2a2."
         }
-      ]
+      ],
+      "draft": {
+        "title": "Allow DocStringExtensions 0.10 in Optimization, OptimizationBase and OptimizationLBFGSB",
+        "body": "Three packages in this repository cap DocStringExtensions below 0.10, which was released on 2026-10-14 (0.10.2 is current). On `master` at `d0d4ed080322652b8738194ce5af804e4d570166`:\n\n| Package | Bound | Where |\n|---|---|---|\n| Optimization 5.9.1 | `DocStringExtensions = \"0.9.5\"` | [`Project.toml` line 36](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/Project.toml#L36) |\n| OptimizationBase 5.10.2 | `DocStringExtensions = \"0.9.5\"` | [`lib/OptimizationBase/Project.toml` line 50](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/lib/OptimizationBase/Project.toml#L50) |\n| OptimizationLBFGSB 1.5.3 | `DocStringExtensions = \"0.9.5\"` | [`lib/OptimizationLBFGSB/Project.toml` line 25](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/lib/OptimizationLBFGSB/Project.toml#L25) |\n\nThese are the only `Project.toml` files in the repository that name DocStringExtensions. No registered release of the three packages allows 0.10, so none of them can be installed in the same environment as a package that requires it:\n\n```julia\nusing Pkg\nPkg.activate(; temp = true)\nPkg.add([\n    PackageSpec(name = \"Optimization\"),\n    PackageSpec(name = \"DocStringExtensions\", version = \"0.10\"),\n])\n```\n\nOn Julia 1.10.13, with the stack trace left out (Julia 1.13.4 reports the same conflict):\n\n```\nERROR: LoadError: Unsatisfiable requirements detected for package DocStringExtensions [ffbed154]:\n DocStringExtensions [ffbed154] log:\n ├─possible versions are: 0.4.6-0.10.2 or uninstalled\n ├─restricted to versions 0.10 by an explicit requirement, leaving only versions: 0.10.0-0.10.2\n └─restricted by compatibility requirements with Optimization [7f7a1694] to versions: 0.8.0-0.9.5 — no versions left\n   └─Optimization [7f7a1694] log:\n     ├─possible versions are: 3.5.0-5.9.1 or uninstalled\n     └─restricted to versions * by an explicit requirement, leaving only versions: 3.5.0-5.9.1\n```\n\nReplacing `Optimization` with `OptimizationBase` or `OptimizationLBFGSB` fails the same way. 56 of the 57 other packages under `lib/` depend on OptimizationBase, so its bound holds back nearly every solver package too.\n\n## Two more bounds in the way\n\nWidening the three lines above is necessary but not sufficient:\n\n- **SciMLBase** has `DocStringExtensions = \"0.9.5\"` ([`Project.toml` line 103](https://github.com/SciML/SciMLBase.jl/blob/6ce16ea3d19e34799a47bb16ba52261a8ee72f20/Project.toml#L103) at SciML/SciMLBase.jl `6ce16ea3d19e34799a47bb16ba52261a8ee72f20`), and all three packages depend on it.\n- **SparseConnectivityTracer**, a dependency of OptimizationBase, allows 0.10 on `main` since JuliaDiff/SparseConnectivityTracer.jl#337 (merged 2026-11-29), but its newest release, 1.2.5, does not.\n\nWith the three bounds here and SciMLBase's widened, resolution still fails on SparseConnectivityTracer. With the three bounds widened and SparseConnectivityTracer taken from its `main` (`5470bb186f9ea73efa2807a9fafd11b866d832f8`), it fails on SciMLBase. With both in place it resolves.\n\n## Proposed change\n\n`DocStringExtensions = \"0.9.5, 0.10\"` in the three files.\n\n## Why it looks safe\n\nThe three entries under \"Breaking\" in the [0.10.0 release notes](https://github.com/JuliaDocs/DocStringExtensions.jl/releases/tag/v0.10.0) all concern `@template`, which nothing in this repository uses. What is used:\n\n- `Optimization`: `$(DocStringExtensions.README)` in the module docstring.\n- `OptimizationLBFGSB`: `$(TYPEDEF)` in one docstring.\n- `OptimizationBase`: imports the package and uses nothing from it.\n\nI checked the commit above with the three lines changed, together with SciMLBase `6ce16ea3d19e34799a47bb16ba52261a8ee72f20` with its bound widened and SparseConnectivityTracer `5470bb186f9ea73efa2807a9fafd11b866d832f8`, on Julia 1.10.13 and 1.13.4:\n\n- It resolves, precompiles and loads with DocStringExtensions 0.10.2.\n- All 31 docstrings of the three packages render without error, and identically under 0.9.5 and 0.10.2.\n- A Rosenbrock problem with an analytic gradient converges to `[1, 1]` with `OptimizationLBFGSB.LBFGSB()`.\n\nI did not run the test suites.\n\n## Dependabot\n\n`.github/dependabot.yml` here lists only `github-actions`, so nothing proposes `[compat]` updates in this repository. SciMLOperators, which has the `julia` ecosystem configured, received this change automatically (SciML/SciMLOperators.jl#447, merged 2026-10-30).\n\nI can open the pull request for the three lines if that helps.\n\n*Written with Claude Code (Claude Fable 5.2), which also ran the checks above.*\n",
+        "prepared_at": "2026-12-07T06:50:23Z"
+      }
     },
     {
       "id": "docstringextensions-010-umbrella",
       "role": "fix",
       "title": "Allow DocStringExtensions 0.10 in the Optimization umbrella",
-      "summary": "The root Optimization package still restricted DocStringExtensions to 0.9.5 after OptimizationBase accepted 0.10. Extend the root compatibility range to 0.9.5, 0.10 so consumers can combine the umbrella with packages requiring 0.10.2.",
+      "summary": "The root Optimization package still restricted DocStringExtensions to 0.9.5 after OptimizationBase accepted 0.10. Extend the root compatibility range to 0.9.5, 0.10 so consumers can combine the umbrella with packages requiring 0.10.2. The joint draft also describes OptimizationLBFGSB, whose bound this branch leaves unchanged.",
       "repairs": [],
       "upstream_refs": [],
       "fix": {
@@ -366,7 +401,12 @@
           "result": "passed",
           "detail": "11 assertions passed. The unmodified source failed resolution and the repaired source resolved with the same explicit dependency-source closure. The umbrella README rendered 7481 bytes and the optimizer reached the analytic solution. Full package suites and AD backend acceptance were not run."
         }
-      ]
+      ],
+      "draft": {
+        "title": "Allow DocStringExtensions 0.10 in Optimization, OptimizationBase and OptimizationLBFGSB",
+        "body": "Three packages in this repository cap DocStringExtensions below 0.10, which was released on 2026-10-14 (0.10.2 is current). On `master` at `d0d4ed080322652b8738194ce5af804e4d570166`:\n\n| Package | Bound | Where |\n|---|---|---|\n| Optimization 5.9.1 | `DocStringExtensions = \"0.9.5\"` | [`Project.toml` line 36](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/Project.toml#L36) |\n| OptimizationBase 5.10.2 | `DocStringExtensions = \"0.9.5\"` | [`lib/OptimizationBase/Project.toml` line 50](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/lib/OptimizationBase/Project.toml#L50) |\n| OptimizationLBFGSB 1.5.3 | `DocStringExtensions = \"0.9.5\"` | [`lib/OptimizationLBFGSB/Project.toml` line 25](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/lib/OptimizationLBFGSB/Project.toml#L25) |\n\nThese are the only `Project.toml` files in the repository that name DocStringExtensions. No registered release of the three packages allows 0.10, so none of them can be installed in the same environment as a package that requires it:\n\n```julia\nusing Pkg\nPkg.activate(; temp = true)\nPkg.add([\n    PackageSpec(name = \"Optimization\"),\n    PackageSpec(name = \"DocStringExtensions\", version = \"0.10\"),\n])\n```\n\nOn Julia 1.10.13, with the stack trace left out (Julia 1.13.4 reports the same conflict):\n\n```\nERROR: LoadError: Unsatisfiable requirements detected for package DocStringExtensions [ffbed154]:\n DocStringExtensions [ffbed154] log:\n ├─possible versions are: 0.4.6-0.10.2 or uninstalled\n ├─restricted to versions 0.10 by an explicit requirement, leaving only versions: 0.10.0-0.10.2\n └─restricted by compatibility requirements with Optimization [7f7a1694] to versions: 0.8.0-0.9.5 — no versions left\n   └─Optimization [7f7a1694] log:\n     ├─possible versions are: 3.5.0-5.9.1 or uninstalled\n     └─restricted to versions * by an explicit requirement, leaving only versions: 3.5.0-5.9.1\n```\n\nReplacing `Optimization` with `OptimizationBase` or `OptimizationLBFGSB` fails the same way. 56 of the 57 other packages under `lib/` depend on OptimizationBase, so its bound holds back nearly every solver package too.\n\n## Two more bounds in the way\n\nWidening the three lines above is necessary but not sufficient:\n\n- **SciMLBase** has `DocStringExtensions = \"0.9.5\"` ([`Project.toml` line 103](https://github.com/SciML/SciMLBase.jl/blob/6ce16ea3d19e34799a47bb16ba52261a8ee72f20/Project.toml#L103) at SciML/SciMLBase.jl `6ce16ea3d19e34799a47bb16ba52261a8ee72f20`), and all three packages depend on it.\n- **SparseConnectivityTracer**, a dependency of OptimizationBase, allows 0.10 on `main` since JuliaDiff/SparseConnectivityTracer.jl#337 (merged 2026-11-29), but its newest release, 1.2.5, does not.\n\nWith the three bounds here and SciMLBase's widened, resolution still fails on SparseConnectivityTracer. With the three bounds widened and SparseConnectivityTracer taken from its `main` (`5470bb186f9ea73efa2807a9fafd11b866d832f8`), it fails on SciMLBase. With both in place it resolves.\n\n## Proposed change\n\n`DocStringExtensions = \"0.9.5, 0.10\"` in the three files.\n\n## Why it looks safe\n\nThe three entries under \"Breaking\" in the [0.10.0 release notes](https://github.com/JuliaDocs/DocStringExtensions.jl/releases/tag/v0.10.0) all concern `@template`, which nothing in this repository uses. What is used:\n\n- `Optimization`: `$(DocStringExtensions.README)` in the module docstring.\n- `OptimizationLBFGSB`: `$(TYPEDEF)` in one docstring.\n- `OptimizationBase`: imports the package and uses nothing from it.\n\nI checked the commit above with the three lines changed, together with SciMLBase `6ce16ea3d19e34799a47bb16ba52261a8ee72f20` with its bound widened and SparseConnectivityTracer `5470bb186f9ea73efa2807a9fafd11b866d832f8`, on Julia 1.10.13 and 1.13.4:\n\n- It resolves, precompiles and loads with DocStringExtensions 0.10.2.\n- All 31 docstrings of the three packages render without error, and identically under 0.9.5 and 0.10.2.\n- A Rosenbrock problem with an analytic gradient converges to `[1, 1]` with `OptimizationLBFGSB.LBFGSB()`.\n\nI did not run the test suites.\n\n## Dependabot\n\n`.github/dependabot.yml` here lists only `github-actions`, so nothing proposes `[compat]` updates in this repository. SciMLOperators, which has the `julia` ecosystem configured, received this change automatically (SciML/SciMLOperators.jl#447, merged 2026-10-30).\n\nI can open the pull request for the three lines if that helps.\n\n*Written with Claude Code (Claude Fable 5.2), which also ran the checks above.*\n",
+        "prepared_at": "2026-12-07T06:50:23Z"
+      }
     }
   ]
 }
