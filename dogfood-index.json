@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/Optimization.jl",
     "ref": "dogfood",
-    "sha": "c1656ee1763341eadb4c644011d9804cf703e638"
+    "sha": "099f98d93e52d26549e77d5e2e0fc4501a6e2d25"
   },
   "upstream": {
     "repo": "SciML/Optimization.jl",
     "ref": "master",
-    "sha": "1e6da765a42f4cdac24e6afda3aa53a3a913a070"
+    "sha": "2960075ea887f39994d27a1dbfcd2c059581749f"
   },
-  "prepared_at": "2026-12-12T19:44:11Z",
+  "prepared_at": "2026-12-20T12:51:50Z",
   "problems": [
     {
       "id": "first-order-hessian",
@@ -48,6 +48,17 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "tests": [
+            "OptimizationOptimJL/test/core_tests.jl — Issue #893: no dense Hessian buffer for first-order methods",
+            "OptimizationOptimJL/test/core_tests.jl — alg_spec",
+            "Final Git tree and patch comparison after the OptimizationSophia version bump"
+          ],
+          "detail": "The focused suite passed 387 checks with 6 marked broken in the tests. Replaying all six patches on upstream reproduced the merge after applying only the DocStringExtensions line in the conflicting compatibility block. The focused suite ran on 8961f7c3e8857f54e64170e89330986f68216023 against ae10d9089a0376f5be27b55283bdd044c15b6712. The final comparison verified byte-identical solver inputs and repairs. Only the OptimizationSophia version changed after that run. Tested dogfood commit 099f98d93e52d26549e77d5e2e0fc4501a6e2d25.",
+          "julia": "1.10.12",
+          "result": "passed",
+          "base": "2960075ea887f39994d27a1dbfcd2c059581749f"
+        },
         {
           "base": "1e6da765a42f4cdac24e6afda3aa53a3a913a070",
           "tests": [
@@ -139,6 +150,19 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "tests": [
+            "OptimizationBase/test/AD/adtests.jl — AutoEnzyme: in-place products from a user cons_j, the out-of-place two-constraint block, out-of-place gradient wiring and the Hessian batch cap",
+            "OptimizationBase/test/AD/adtests.jl — AutoEnzyme constraint products; out-of-place products through an AD Jacobian, matrix-shaped x",
+            "OptimizationBase/test/AD/adtests.jl — constraint Jacobian products",
+            "OptimizationBase/test/AD — enzyme_lagrangian_hessian.jl, enzyme_oop_hessian_products.jl, despecialize_enzyme.jl, unused_preparations.jl",
+            "Final Git tree and patch comparison after the OptimizationSophia version bump"
+          ],
+          "detail": "The focused suite passed 387 checks with 6 marked broken in the tests. Replaying all six patches on upstream reproduced the merge after applying only the DocStringExtensions line in the conflicting compatibility block. The focused suite ran on 8961f7c3e8857f54e64170e89330986f68216023 against ae10d9089a0376f5be27b55283bdd044c15b6712. The final comparison verified byte-identical solver inputs and repairs. Only the OptimizationSophia version changed after that run. Tested dogfood commit 099f98d93e52d26549e77d5e2e0fc4501a6e2d25.",
+          "julia": "1.10.12",
+          "result": "passed",
+          "base": "2960075ea887f39994d27a1dbfcd2c059581749f"
+        },
         {
           "base": "1e6da765a42f4cdac24e6afda3aa53a3a913a070",
           "tests": [
@@ -235,6 +259,16 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "tests": [
+            "OptimizationBase/test/AD/adtests.jl — one constraint tests, AutoEnzyme: in-place constraint VJP with a caller-owned multiplier",
+            "Final Git tree and patch comparison after the OptimizationSophia version bump"
+          ],
+          "detail": "The focused suite passed 387 checks with 6 marked broken in the tests. Replaying all six patches on upstream reproduced the merge after applying only the DocStringExtensions line in the conflicting compatibility block. The focused suite ran on 8961f7c3e8857f54e64170e89330986f68216023 against ae10d9089a0376f5be27b55283bdd044c15b6712. The final comparison verified byte-identical solver inputs and repairs. Only the OptimizationSophia version changed after that run. Tested dogfood commit 099f98d93e52d26549e77d5e2e0fc4501a6e2d25.",
+          "julia": "1.10.12",
+          "result": "passed",
+          "base": "2960075ea887f39994d27a1dbfcd2c059581749f"
+        },
         {
           "base": "1e6da765a42f4cdac24e6afda3aa53a3a913a070",
           "tests": [
@@ -340,11 +374,21 @@
             ]
           }
         ],
-        "why_together": "One compatibility entry changes. The upstream topic contains only this change; the maintained branch preserves its existing repairs."
+        "why_together": "Only the DocStringExtensions compatibility entry changes. The upstream minimum versions in the surrounding lines changed in #1531. When applying this patch, keep those new minima and allow 0.10 alongside 0.9.5."
       },
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "tests": [
+            "lib/OptimizationBase/Project.toml compatibility range read with Julia Pkg",
+            "OptimizationSophia 1.4.4 project metadata and dependency compatibility"
+          ],
+          "julia": "1.10.12",
+          "detail": "Pkg accepted 0.9.5 and 0.10.2 and excluded 0.9.4 and 0.11.0. This checks the declared range only. It does not repeat the forced-version consumer run. The final version and compatibility check passed all 14 assertions. Tested dogfood commit 099f98d93e52d26549e77d5e2e0fc4501a6e2d25.",
+          "result": "passed",
+          "base": "2960075ea887f39994d27a1dbfcd2c059581749f"
+        },
         {
           "base": "820b94503d305f641060c4d11cb4f18efc7f2967",
           "julia": "1.10.12",
@@ -390,6 +434,16 @@
       ],
       "requires": [],
       "validation": [
+        {
+          "tests": [
+            "Project.toml compatibility range read with Julia Pkg",
+            "OptimizationSophia 1.4.4 project metadata and dependency compatibility"
+          ],
+          "julia": "1.10.12",
+          "detail": "Pkg accepted 0.9.5 and 0.10.2 and excluded 0.9.4 and 0.11.0. This checks the declared range only. It does not repeat the forced-version consumer run. The final version and compatibility check passed all 14 assertions. Tested dogfood commit 099f98d93e52d26549e77d5e2e0fc4501a6e2d25.",
+          "result": "passed",
+          "base": "2960075ea887f39994d27a1dbfcd2c059581749f"
+        },
         {
           "base": "13c4f3c5aa70b88e212f9960a7d50a0f474fe2a2",
           "julia": "1.10.12",
