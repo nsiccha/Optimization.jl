@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/Optimization.jl",
     "ref": "dogfood",
-    "sha": "099f98d93e52d26549e77d5e2e0fc4501a6e2d25"
+    "sha": "df2d291b2444c8acb2e58b82094285b4defc3fe2"
   },
   "upstream": {
     "repo": "SciML/Optimization.jl",
     "ref": "master",
-    "sha": "2960075ea887f39994d27a1dbfcd2c059581749f"
+    "sha": "ad249fb941ccff3e09f49e18f3348e3642746e08"
   },
-  "prepared_at": "2026-12-20T12:51:50Z",
+  "prepared_at": "2026-12-26T12:00:58Z",
   "problems": [
     {
       "id": "first-order-hessian",
@@ -48,6 +48,16 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
+          "tests": [
+            "OptimizationOptimJL/test/core_tests.jl, issue #893 allocation regression",
+            "OptimizationOptimJL/test/core_tests.jl, alg_spec"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 201 checks. The matrix product fix and the Optim allocation change replayed independently on upstream and reproduced the merged tree. Tested dogfood commit df2d291b2444c8acb2e58b82094285b4defc3fe2.",
+          "julia": "1.10.12"
+        },
         {
           "tests": [
             "OptimizationOptimJL/test/core_tests.jl — Issue #893: no dense Hessian buffer for first-order methods",
@@ -115,7 +125,7 @@
       "id": "enzyme-constraint-products",
       "role": "fix",
       "title": "AutoEnzyme cannot generate requested out-of-place constraint products",
-      "summary": "Requesting a constraint Jacobian product can dispatch to an absent user callback. When a Jacobian is supplied, generated products should use it before differentiating the constraints. The first version of the fix returned an internal buffer from the out-of-place pullback and, from the out-of-place pushforward, Enzyme's shadow of the constraint's return value, which is the constant itself when a constraint returns one. Pull request #1419 corrected both on 26 November 2026, together with the Jacobian and variable shapes that products built from a Jacobian accept.",
+      "summary": "AutoEnzyme could dispatch to a missing constraint product callback. Upstream #1419 now generates both directions, honours explicit callbacks and supplied Jacobians, and keeps previously returned results stable.",
       "repairs": [],
       "upstream_refs": [
         {
@@ -123,33 +133,36 @@
           "relation": "reports"
         },
         {
-          "url": "https://github.com/SciML/Optimization.jl/pull/1419",
-          "relation": "fixes"
+          "relation": "superseded-by",
+          "url": "https://github.com/SciML/Optimization.jl/pull/1419"
         }
       ],
       "fix": {
         "branch": "dogfood",
         "commits": [
           {
-            "sha": "a6f2ec9fd0a4e59241f30bae5ec48d8ba2a5c97b",
-            "title": "Generate requested Enzyme constraint products and respect user callback precedence",
+            "sha": "bf3666223d36e77d4e2f80e55130db2a78470140",
+            "title": "Merge pull request #1419 from SciML/claude/quirky-galileo-802y0n",
             "original": [
-              "a6f2ec9fd0a4e59241f30bae5ec48d8ba2a5c97b"
-            ]
-          },
-          {
-            "sha": "c854b5db92d5b2e8dc86a197d63670642847badf",
-            "title": "Return fresh arrays from the out-of-place Enzyme products and accept vector-shaped Jacobians",
-            "original": [
-              "c854b5db92d5b2e8dc86a197d63670642847badf"
+              "bf3666223d36e77d4e2f80e55130db2a78470140"
             ]
           }
         ],
-        "why_together": "Both commits come from upstream pull request #1419. The first contains both product directions and tests for callback precedence. The second, cherry-picked unchanged from the pull request's commit be2a47394b884930e10968e7bee47adc10fe4cc8, corrects the first. They preserve upstream’s in-place differentiation helpers and seed buffer, and are independent of the Optim and MadNLP changes."
+        "why_together": "The upstream merge combines the product implementations, callback precedence and regression tests. Matrix-shaped decision variables are covered separately."
       },
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
+          "tests": [
+            "OptimizationBase/test/AD/adtests.jl, AutoEnzyme products with generated and user-supplied callbacks",
+            "Constraint Jacobian products"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 201 checks. The matrix product fix and the Optim allocation change replayed independently on upstream and reproduced the merged tree. Tested dogfood commit df2d291b2444c8acb2e58b82094285b4defc3fe2.",
+          "julia": "1.10.12"
+        },
         {
           "tests": [
             "OptimizationBase/test/AD/adtests.jl — AutoEnzyme: in-place products from a user cons_j, the out-of-place two-constraint block, out-of-place gradient wiring and the Hessian batch cap",
@@ -220,45 +233,96 @@
           "detail": "9 assertions passed with Enzyme 0.13.221, including comparisons to explicit Jacobian products and tests that a supplied product wins. Tested dogfood commit 586bf50360655f1725a369e01a290292066685b3.",
           "julia": "1.10.12"
         }
-      ],
-      "draft": {
-        "title": "AutoEnzyme cannot generate requested out-of-place constraint products",
-        "body": "On OptimizationBase 5.10.1, this out-of-place constraint has a known Jacobian at `[1, 2]`.\n\n```julia\nusing OptimizationBase, Enzyme, ChainRulesCore\nad = OptimizationBase.AutoEnzyme()\nf = OptimizationFunction{false}((x,p) -> sum(x), ad; cons=(x,p) -> [sum(abs2,x)])\nx = [1.0, 2.0]\ng = OptimizationBase.instantiate_function(f, x, ad, nothing, 1; cons_vjp=true, cons_jvp=true)\ng.cons_vjp(x, [1.0])       # expected [2.0, 4.0]\ng.cons_jvp(x, [0.0, 1.0])  # expected [4.0]\n```\n\nUpstream selects a callback that was never supplied. Handle the two directions independently. Use an explicit product first, then a supplied Jacobian, then Enzyme’s reverse or forward differentiation with correctly sized buffers. #1410 and #1419 track the issue and proposed fix.",
-        "prepared_at": "2026-11-18T12:00:08Z"
-      }
+      ]
     },
     {
-      "id": "enzyme-multiplier-seed",
+      "id": "matrix-constraint-products",
       "role": "fix",
-      "title": "Keep the solver’s multiplier vector intact after an in-place constraint pullback",
-      "summary": "Reverse differentiation used to clear the caller’s output seed. Upstream #1424 already copies that seed into a dedicated buffer. The fork adds an explicit assertion that the caller’s values survive.",
+      "title": "Keep the shape of matrix decisions in constraint Jacobian products",
+      "summary": "A Jacobian has one column per decision entry. For a matrix decision and vector constraints, the forward product needs a flattened direction and the reverse product must return the decision shape. The fork retains this case from the earlier work on #1419. The general array layout question remains open.",
       "repairs": [],
       "upstream_refs": [
         {
-          "url": "https://github.com/SciML/Optimization.jl/pull/1424",
-          "relation": "superseded-by"
-        },
-        {
-          "url": "https://github.com/SciML/Optimization.jl/pull/1419",
-          "relation": "related"
+          "relation": "reports",
+          "url": "https://github.com/SciML/Optimization.jl/pull/1419"
         }
       ],
       "fix": {
         "branch": "dogfood",
         "commits": [
           {
-            "sha": "586bf50360655f1725a369e01a290292066685b3",
-            "title": "Assert that the in-place pullback preserves the caller’s seed",
+            "sha": "df2d291b2444c8acb2e58b82094285b4defc3fe2",
+            "title": "Preserve matrix-shaped decisions in constraint Jacobian products",
             "original": [
-              "586bf50360655f1725a369e01a290292066685b3"
+              "df2d291b2444c8acb2e58b82094285b4defc3fe2"
             ]
           }
         ],
-        "why_together": "The upstream base already includes the implementation. This one test-only commit covers the remaining difference from the topic branch. On an older base the original implementation and test were published together on that topic."
+        "why_together": "One commit adapts the shared products and the dense and sparse differentiation paths, with tests for user and generated Jacobians. It applies directly to the recorded upstream base, independently of the Optim allocation change."
       },
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
+          "tests": [
+            "AutoEnzyme with a user Jacobian and matrix decisions, in place and out of place",
+            "Matrix decisions with a ForwardDiff reverse product and a ReverseDiff forward product through materialized Jacobians"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 201 checks. The matrix product fix and the Optim allocation change replayed independently on upstream and reproduced the merged tree. Tested dogfood commit df2d291b2444c8acb2e58b82094285b4defc3fe2.",
+          "julia": "1.10.12"
+        }
+      ]
+    },
+    {
+      "id": "enzyme-multiplier-seed",
+      "role": "fix",
+      "title": "Keep the solver’s multiplier vector intact after an in-place constraint pullback",
+      "summary": "The in-place constraint pullback could overwrite the caller’s multiplier vector. Upstream copies the seed to a separate buffer and now tests that the input survives.",
+      "repairs": [],
+      "upstream_refs": [
+        {
+          "relation": "superseded-by",
+          "url": "https://github.com/SciML/Optimization.jl/pull/1424"
+        },
+        {
+          "relation": "superseded-by",
+          "url": "https://github.com/SciML/Optimization.jl/pull/1419"
+        }
+      ],
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "24349b2383d1ad59bfa63a549eed6be14513126f",
+            "title": "OptimizationBase: despecialize `AutoSpecialize` and `AutoDespecialize` problems (#1424)",
+            "original": [
+              "24349b2383d1ad59bfa63a549eed6be14513126f"
+            ]
+          },
+          {
+            "sha": "5d781ed30d1e9850d4696ed7cd6d8853ee5cfe42",
+            "title": "OptimizationEnzymeExt: test that the in-place cons_vjp keeps the caller's v",
+            "original": [
+              "5d781ed30d1e9850d4696ed7cd6d8853ee5cfe42"
+            ]
+          }
+        ],
+        "why_together": "Pull request #1424 supplies the implementation and #1419 includes the regression test. Both changes are in upstream master."
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
+          "tests": [
+            "In-place constraint pullback preserves the caller’s multiplier and checks its length"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 201 checks. The matrix product fix and the Optim allocation change replayed independently on upstream and reproduced the merged tree. Tested dogfood commit df2d291b2444c8acb2e58b82094285b4defc3fe2.",
+          "julia": "1.10.12"
+        },
         {
           "tests": [
             "OptimizationBase/test/AD/adtests.jl — one constraint tests, AutoEnzyme: in-place constraint VJP with a caller-owned multiplier",
@@ -360,25 +424,39 @@
       "id": "docstringextensions-010",
       "role": "fix",
       "title": "Allow DocStringExtensions 0.10 in OptimizationBase",
-      "summary": "The OptimizationBase compatibility bound excludes DocStringExtensions 0.10. Widen it while retaining the existing 0.9.5 range.",
+      "summary": "The OptimizationBase compatibility bound excluded DocStringExtensions 0.10. Upstream #1576 now admits 0.10 alongside the existing 0.9.5 range.",
       "repairs": [],
-      "upstream_refs": [],
+      "upstream_refs": [
+        {
+          "relation": "superseded-by",
+          "url": "https://github.com/SciML/Optimization.jl/pull/1576"
+        }
+      ],
       "fix": {
-        "branch": "compat-docstringextensions-010",
+        "branch": "dogfood",
         "commits": [
           {
-            "sha": "9aea84af36c6d70824527efa8bfffe159f585009",
-            "title": "Allow DocStringExtensions 0.10",
+            "sha": "574f607ab070a41b9dc21d27acc7246ba6e34221",
+            "title": "Allow DocStringExtensions 0.10 (#1576)",
             "original": [
-              "13c4f3c5aa70b88e212f9960a7d50a0f474fe2a2"
+              "574f607ab070a41b9dc21d27acc7246ba6e34221"
             ]
           }
         ],
-        "why_together": "Only the DocStringExtensions compatibility entry changes. The upstream minimum versions in the surrounding lines changed in #1531. When applying this patch, keep those new minima and allow 0.10 alongside 0.9.5."
+        "why_together": "One upstream commit widens the range in Optimization, OptimizationBase and OptimizationLBFGSB together. All three now inherit that change directly."
       },
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
+          "tests": [
+            "Julia Pkg compatibility checks on the root, OptimizationBase and OptimizationLBFGSB Project.toml files"
+          ],
+          "result": "passed",
+          "detail": "All three ranges accept 0.9.5 and 0.10.2 and exclude 0.9.4 and 0.11.0. This checks package metadata only. Tested dogfood commit df2d291b2444c8acb2e58b82094285b4defc3fe2.",
+          "julia": "1.10.12"
+        },
         {
           "tests": [
             "lib/OptimizationBase/Project.toml compatibility range read with Julia Pkg",
@@ -402,38 +480,45 @@
           "result": "passed",
           "detail": "718 named assertions passed: 712 documentation assertions for 711 entries, two construction checks, four downstream load checks. Consumer precompile checked 187 packages with zero tolerated failures. Both SciMLBase and OptimizationBase bounds were widened, and upstream SciMLOperators and SparseConnectivityTracer sources already allowing 0.10 were selected. Full package suites and AD backend coverage were not run. Tested SciMLBase 2b957c12f4b7b48ab835bc1ce0f28435e146489f and Optimization dogfood 13c4f3c5aa70b88e212f9960a7d50a0f474fe2a2."
         }
-      ],
-      "draft": {
-        "title": "Allow DocStringExtensions 0.10 in Optimization, OptimizationBase and OptimizationLBFGSB",
-        "body": "Three packages in this repository cap DocStringExtensions below 0.10, which was released on 2026-10-14 (0.10.2 is current). On `master` at `d0d4ed080322652b8738194ce5af804e4d570166`:\n\n| Package | Bound | Where |\n|---|---|---|\n| Optimization 5.9.1 | `DocStringExtensions = \"0.9.5\"` | [`Project.toml` line 36](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/Project.toml#L36) |\n| OptimizationBase 5.10.2 | `DocStringExtensions = \"0.9.5\"` | [`lib/OptimizationBase/Project.toml` line 50](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/lib/OptimizationBase/Project.toml#L50) |\n| OptimizationLBFGSB 1.5.3 | `DocStringExtensions = \"0.9.5\"` | [`lib/OptimizationLBFGSB/Project.toml` line 25](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/lib/OptimizationLBFGSB/Project.toml#L25) |\n\nThese are the only `Project.toml` files in the repository that name DocStringExtensions. No registered release of the three packages allows 0.10, so none of them can be installed in the same environment as a package that requires it:\n\n```julia\nusing Pkg\nPkg.activate(; temp = true)\nPkg.add([\n    PackageSpec(name = \"Optimization\"),\n    PackageSpec(name = \"DocStringExtensions\", version = \"0.10\"),\n])\n```\n\nOn Julia 1.10.13, with the stack trace left out (Julia 1.13.4 reports the same conflict):\n\n```\nERROR: LoadError: Unsatisfiable requirements detected for package DocStringExtensions [ffbed154]:\n DocStringExtensions [ffbed154] log:\n ├─possible versions are: 0.4.6-0.10.2 or uninstalled\n ├─restricted to versions 0.10 by an explicit requirement, leaving only versions: 0.10.0-0.10.2\n └─restricted by compatibility requirements with Optimization [7f7a1694] to versions: 0.8.0-0.9.5 — no versions left\n   └─Optimization [7f7a1694] log:\n     ├─possible versions are: 3.5.0-5.9.1 or uninstalled\n     └─restricted to versions * by an explicit requirement, leaving only versions: 3.5.0-5.9.1\n```\n\nReplacing `Optimization` with `OptimizationBase` or `OptimizationLBFGSB` fails the same way. 56 of the 57 other packages under `lib/` depend on OptimizationBase, so its bound holds back nearly every solver package too.\n\n## Two more bounds in the way\n\nWidening the three lines above is necessary but not sufficient:\n\n- **SciMLBase** has `DocStringExtensions = \"0.9.5\"` ([`Project.toml` line 103](https://github.com/SciML/SciMLBase.jl/blob/6ce16ea3d19e34799a47bb16ba52261a8ee72f20/Project.toml#L103) at SciML/SciMLBase.jl `6ce16ea3d19e34799a47bb16ba52261a8ee72f20`), and all three packages depend on it.\n- **SparseConnectivityTracer**, a dependency of OptimizationBase, allows 0.10 on `main` since JuliaDiff/SparseConnectivityTracer.jl#337 (merged 2026-11-29), but its newest release, 1.2.5, does not.\n\nWith the three bounds here and SciMLBase's widened, resolution still fails on SparseConnectivityTracer. With the three bounds widened and SparseConnectivityTracer taken from its `main` (`5470bb186f9ea73efa2807a9fafd11b866d832f8`), it fails on SciMLBase. With both in place it resolves.\n\n## Proposed change\n\n`DocStringExtensions = \"0.9.5, 0.10\"` in the three files.\n\n## Why it looks safe\n\nThe three entries under \"Breaking\" in the [0.10.0 release notes](https://github.com/JuliaDocs/DocStringExtensions.jl/releases/tag/v0.10.0) all concern `@template`, which nothing in this repository uses. What is used:\n\n- `Optimization`: `$(DocStringExtensions.README)` in the module docstring.\n- `OptimizationLBFGSB`: `$(TYPEDEF)` in one docstring.\n- `OptimizationBase`: imports the package and uses nothing from it.\n\nI checked the commit above with the three lines changed, together with SciMLBase `6ce16ea3d19e34799a47bb16ba52261a8ee72f20` with its bound widened and SparseConnectivityTracer `5470bb186f9ea73efa2807a9fafd11b866d832f8`, on Julia 1.10.13 and 1.13.4:\n\n- It resolves, precompiles and loads with DocStringExtensions 0.10.2.\n- All 31 docstrings of the three packages render without error, and identically under 0.9.5 and 0.10.2.\n- A Rosenbrock problem with an analytic gradient converges to `[1, 1]` with `OptimizationLBFGSB.LBFGSB()`.\n\nI did not run the test suites.\n\n## Dependabot\n\n`.github/dependabot.yml` here lists only `github-actions`, so nothing proposes `[compat]` updates in this repository. SciMLOperators, which has the `julia` ecosystem configured, received this change automatically (SciML/SciMLOperators.jl#447, merged 2026-10-30).\n\nI can open the pull request for the three lines if that helps.\n\n*Written with Claude Code (Claude Fable 5.2), which also ran the checks above.*\n",
-        "prepared_at": "2026-12-07T06:50:23Z"
-      }
+      ]
     },
     {
       "id": "docstringextensions-010-umbrella",
       "role": "fix",
       "title": "Allow DocStringExtensions 0.10 in the Optimization umbrella",
-      "summary": "The root Optimization package still restricted DocStringExtensions to 0.9.5 after OptimizationBase accepted 0.10. Extend the root compatibility range to 0.9.5, 0.10 so consumers can combine the umbrella with packages requiring 0.10.2. The joint draft also describes OptimizationLBFGSB, whose bound this branch leaves unchanged.",
+      "summary": "The Optimization compatibility bound excluded DocStringExtensions 0.10. Upstream #1576 now admits 0.10 alongside the existing 0.9.5 range.",
       "repairs": [],
-      "upstream_refs": [],
+      "upstream_refs": [
+        {
+          "relation": "superseded-by",
+          "url": "https://github.com/SciML/Optimization.jl/pull/1576"
+        }
+      ],
       "fix": {
         "branch": "dogfood",
         "commits": [
           {
-            "sha": "20b0bb15f3f6b6a82eb4395bc8dc80deab67d4f2",
-            "title": "Allow DocStringExtensions 0.10 in the Optimization umbrella",
+            "sha": "574f607ab070a41b9dc21d27acc7246ba6e34221",
+            "title": "Allow DocStringExtensions 0.10 (#1576)",
             "original": [
-              "20b0bb15f3f6b6a82eb4395bc8dc80deab67d4f2"
+              "574f607ab070a41b9dc21d27acc7246ba6e34221"
             ]
           }
         ],
-        "why_together": "One compatibility entry in the root Project.toml changes. All existing maintained-branch repairs are retained."
+        "why_together": "One upstream commit widens the range in Optimization, OptimizationBase and OptimizationLBFGSB together. All three now inherit that change directly."
       },
-      "depends_on": [
-        "docstringextensions-010"
-      ],
+      "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
+          "tests": [
+            "Julia Pkg compatibility checks on the root, OptimizationBase and OptimizationLBFGSB Project.toml files"
+          ],
+          "result": "passed",
+          "detail": "All three ranges accept 0.9.5 and 0.10.2 and exclude 0.9.4 and 0.11.0. This checks package metadata only. Tested dogfood commit df2d291b2444c8acb2e58b82094285b4defc3fe2.",
+          "julia": "1.10.12"
+        },
         {
           "tests": [
             "Project.toml compatibility range read with Julia Pkg",
@@ -455,12 +540,7 @@
           "result": "passed",
           "detail": "11 assertions passed. The unmodified source failed resolution and the repaired source resolved with the same explicit dependency-source closure. The umbrella README rendered 7481 bytes and the optimizer reached the analytic solution. Full package suites and AD backend acceptance were not run."
         }
-      ],
-      "draft": {
-        "title": "Allow DocStringExtensions 0.10 in Optimization, OptimizationBase and OptimizationLBFGSB",
-        "body": "Three packages in this repository cap DocStringExtensions below 0.10, which was released on 2026-10-14 (0.10.2 is current). On `master` at `d0d4ed080322652b8738194ce5af804e4d570166`:\n\n| Package | Bound | Where |\n|---|---|---|\n| Optimization 5.9.1 | `DocStringExtensions = \"0.9.5\"` | [`Project.toml` line 36](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/Project.toml#L36) |\n| OptimizationBase 5.10.2 | `DocStringExtensions = \"0.9.5\"` | [`lib/OptimizationBase/Project.toml` line 50](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/lib/OptimizationBase/Project.toml#L50) |\n| OptimizationLBFGSB 1.5.3 | `DocStringExtensions = \"0.9.5\"` | [`lib/OptimizationLBFGSB/Project.toml` line 25](https://github.com/SciML/Optimization.jl/blob/d0d4ed080322652b8738194ce5af804e4d570166/lib/OptimizationLBFGSB/Project.toml#L25) |\n\nThese are the only `Project.toml` files in the repository that name DocStringExtensions. No registered release of the three packages allows 0.10, so none of them can be installed in the same environment as a package that requires it:\n\n```julia\nusing Pkg\nPkg.activate(; temp = true)\nPkg.add([\n    PackageSpec(name = \"Optimization\"),\n    PackageSpec(name = \"DocStringExtensions\", version = \"0.10\"),\n])\n```\n\nOn Julia 1.10.13, with the stack trace left out (Julia 1.13.4 reports the same conflict):\n\n```\nERROR: LoadError: Unsatisfiable requirements detected for package DocStringExtensions [ffbed154]:\n DocStringExtensions [ffbed154] log:\n ├─possible versions are: 0.4.6-0.10.2 or uninstalled\n ├─restricted to versions 0.10 by an explicit requirement, leaving only versions: 0.10.0-0.10.2\n └─restricted by compatibility requirements with Optimization [7f7a1694] to versions: 0.8.0-0.9.5 — no versions left\n   └─Optimization [7f7a1694] log:\n     ├─possible versions are: 3.5.0-5.9.1 or uninstalled\n     └─restricted to versions * by an explicit requirement, leaving only versions: 3.5.0-5.9.1\n```\n\nReplacing `Optimization` with `OptimizationBase` or `OptimizationLBFGSB` fails the same way. 56 of the 57 other packages under `lib/` depend on OptimizationBase, so its bound holds back nearly every solver package too.\n\n## Two more bounds in the way\n\nWidening the three lines above is necessary but not sufficient:\n\n- **SciMLBase** has `DocStringExtensions = \"0.9.5\"` ([`Project.toml` line 103](https://github.com/SciML/SciMLBase.jl/blob/6ce16ea3d19e34799a47bb16ba52261a8ee72f20/Project.toml#L103) at SciML/SciMLBase.jl `6ce16ea3d19e34799a47bb16ba52261a8ee72f20`), and all three packages depend on it.\n- **SparseConnectivityTracer**, a dependency of OptimizationBase, allows 0.10 on `main` since JuliaDiff/SparseConnectivityTracer.jl#337 (merged 2026-11-29), but its newest release, 1.2.5, does not.\n\nWith the three bounds here and SciMLBase's widened, resolution still fails on SparseConnectivityTracer. With the three bounds widened and SparseConnectivityTracer taken from its `main` (`5470bb186f9ea73efa2807a9fafd11b866d832f8`), it fails on SciMLBase. With both in place it resolves.\n\n## Proposed change\n\n`DocStringExtensions = \"0.9.5, 0.10\"` in the three files.\n\n## Why it looks safe\n\nThe three entries under \"Breaking\" in the [0.10.0 release notes](https://github.com/JuliaDocs/DocStringExtensions.jl/releases/tag/v0.10.0) all concern `@template`, which nothing in this repository uses. What is used:\n\n- `Optimization`: `$(DocStringExtensions.README)` in the module docstring.\n- `OptimizationLBFGSB`: `$(TYPEDEF)` in one docstring.\n- `OptimizationBase`: imports the package and uses nothing from it.\n\nI checked the commit above with the three lines changed, together with SciMLBase `6ce16ea3d19e34799a47bb16ba52261a8ee72f20` with its bound widened and SparseConnectivityTracer `5470bb186f9ea73efa2807a9fafd11b866d832f8`, on Julia 1.10.13 and 1.13.4:\n\n- It resolves, precompiles and loads with DocStringExtensions 0.10.2.\n- All 31 docstrings of the three packages render without error, and identically under 0.9.5 and 0.10.2.\n- A Rosenbrock problem with an analytic gradient converges to `[1, 1]` with `OptimizationLBFGSB.LBFGSB()`.\n\nI did not run the test suites.\n\n## Dependabot\n\n`.github/dependabot.yml` here lists only `github-actions`, so nothing proposes `[compat]` updates in this repository. SciMLOperators, which has the `julia` ecosystem configured, received this change automatically (SciML/SciMLOperators.jl#447, merged 2026-10-30).\n\nI can open the pull request for the three lines if that helps.\n\n*Written with Claude Code (Claude Fable 5.2), which also ran the checks above.*\n",
-        "prepared_at": "2026-12-07T06:50:23Z"
-      }
+      ]
     }
   ]
 }
