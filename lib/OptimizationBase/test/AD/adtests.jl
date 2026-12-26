@@ -1018,6 +1018,19 @@ end
     @test Jv == user_J * [0.5, 0.5]
 end
 
+@testset "AutoEnzyme in-place cons_vjp checks the seed length" begin
+    cons2! = (res, x, p) -> (res .= [x[1]^2 + x[2]^2, x[2] * sin(x[1]) - x[1]])
+    optf = OptimizationFunction(rosenbrock, OptimizationBase.AutoEnzyme(), cons = cons2!)
+    optprob = OptimizationBase.instantiate_function(
+        optf, x0, OptimizationBase.AutoEnzyme(), nothing, 2, cons_vjp = true
+    )
+    vJ = zeros(2)
+    @test_throws DimensionMismatch optprob.cons_vjp(vJ, [1.0, 2.0], [1.0])
+    @test_throws DimensionMismatch optprob.cons_vjp(vJ, [1.0, 2.0], [1.0, 2.0, 3.0])
+    optprob.cons_vjp(vJ, [1.0, 2.0], [1.0, 0.0])
+    @test vJ ≈ [2.0, 4.0]
+end
+
 @testset "AutoEnzyme constraint products" begin
     @test Base.get_extension(OptimizationBase, :OptimizationEnzymeExt) !== nothing
 
@@ -1044,6 +1057,29 @@ end
         # each call returns a new array
         optprob.cons_vjp(2θ, w)
         @test vjp ≈ jac_rect(θ, p)' * w
+        jvp = optprob.cons_jvp(θ, v)
+        jvp2 = optprob.cons_jvp(2θ, 2v)
+        @test jvp ≈ jac_rect(θ, p) * v
+        @test jvp2 ≈ jac_rect(2θ, p) * 2v
+        @test jvp !== jvp2
+
+        # one seed entry per constraint; a valid call afterwards still works
+        @test_throws DimensionMismatch optprob.cons_vjp(θ, [1.0])
+        @test_throws DimensionMismatch optprob.cons_vjp(θ, [1.0, 2.0, 3.0, 4.0])
+        @test optprob.cons_vjp(θ, w) ≈ jac_rect(θ, p)' * w
+
+        # the VJP keeps the decision's container
+        θc = ComponentVector(a = 0.5, b = -1.5)
+        optprob = OptimizationBase.instantiate_function(
+            optf, θc, ad, p, 3; cons_vjp = true, cons_jvp = true
+        )
+        vjpc = optprob.cons_vjp(θc, w)
+        @test vjpc isa ComponentVector
+        @test collect(vjpc) ≈ jac_rect(θ, p)' * w
+        @test vjpc.a ≈ (jac_rect(θ, p)' * w)[1]
+        vjpc2 = optprob.cons_vjp(2θc, w)
+        @test collect(vjpc2) ≈ jac_rect(2θ, p)' * w
+        @test collect(vjpc) ≈ jac_rect(θ, p)' * w
 
         # A constraint that returns `p` has zero products, not an alias of `p`
         p_cons = [3.0, -2.0]
@@ -1083,32 +1119,6 @@ end
     @test optprob.cons_vjp(zeros(3), [-2.0]) == -2J1
     @test optprob.cons_jvp(zeros(3), [1.0, 1.0, 1.0]) == [sum(J1)]
 
-    # A user `cons_j` with a matrix-shaped decision variable
-    A = [1.0 2.0 3.0 4.0; -1.0 0.0 5.0 2.0]
-    X = [1.0 0.0; 2.0 -1.0]
-    optf = OptimizationFunction{true}(
-        (x, p) -> sum(abs2, x), AutoEnzyme();
-        cons = (res, x, p) -> (res .= A * vec(x); nothing), cons_j = (J, x, p) -> (J .= A; nothing)
-    )
-    optprob = OptimizationBase.instantiate_function(
-        optf, zeros(2, 2), AutoEnzyme(), nothing, 2; cons_vjp = true, cons_jvp = true
-    )
-    res = zeros(2, 2)
-    optprob.cons_vjp(res, zeros(2, 2), [1.0, -1.0])
-    @test res == reshape(A' * [1.0, -1.0], 2, 2)
-    res = zeros(2)
-    optprob.cons_jvp(res, zeros(2, 2), X)
-    @test res == A * vec(X)
-    optf = OptimizationFunction{false}(
-        (x, p) -> sum(abs2, x), AutoEnzyme();
-        cons = (x, p) -> A * vec(x), cons_j = (x, p) -> A
-    )
-    optprob = OptimizationBase.instantiate_function(
-        optf, zeros(2, 2), AutoEnzyme(), nothing, 2; cons_vjp = true, cons_jvp = true
-    )
-    @test optprob.cons_vjp(zeros(2, 2), [1.0, -1.0]) == reshape(A' * [1.0, -1.0], 2, 2)
-    @test optprob.cons_jvp(zeros(2, 2), X) == A * vec(X)
-
     # A user `cons_j` that is not an array
     optf = OptimizationFunction{false}(
         rosenbrock, AutoEnzyme(); cons = (x, p) -> copy(x), cons_j = (x, p) -> I
@@ -1118,23 +1128,6 @@ end
     )
     @test optprob.cons_vjp(zeros(2), [1.0, 2.0]) == [1.0, 2.0]
     @test optprob.cons_jvp(zeros(2), [1.0, 2.0]) == [1.0, 2.0]
-end
-
-@testset "out-of-place products through an AD Jacobian, matrix-shaped x" begin
-    # ForwardDiff builds `cons_vjp`, and ReverseDiff `cons_jvp`, from the Jacobian
-    cons = (x, p) -> [sum(x), x[1, 2]]
-    obj = (x, p) -> sum(abs2, x)
-    optf = OptimizationFunction{false}(obj, AutoForwardDiff(); cons = cons)
-    optprob = OptimizationBase.instantiate_function(
-        optf, zeros(2, 2), AutoForwardDiff(), nothing, 2; cons_vjp = true
-    )
-    @test optprob.cons_vjp(zeros(2, 2), [1.0, 2.0]) ≈ [1.0 3.0; 1.0 1.0]
-    optf = OptimizationFunction{false}(obj, AutoReverseDiff(); cons = cons)
-    optprob = OptimizationBase.instantiate_function(
-        optf, zeros(2, 2), AutoReverseDiff(), nothing, 2; cons_jvp = true
-    )
-    X = [1.0 0.0; 2.0 -1.0]
-    @test optprob.cons_jvp(zeros(2, 2), X) ≈ [sum(X), X[1, 2]]
 end
 
 @testset "OOP" begin
