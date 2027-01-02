@@ -101,6 +101,7 @@ include("solve.jl")
 include("adtypes.jl")
 include("symify.jl")
 include("cache.jl")
+include("finitediff_hessian.jl")
 include("OptimizationDIExt.jl")
 include("cons_products.jl")
 include("OptimizationDISparseExt.jl")
@@ -109,7 +110,7 @@ include("utils.jl")
 include("state.jl")
 include("despecialize.jl")
 
-export solve, OptimizationCache, DEFAULT_CALLBACK, DEFAULT_DATA
+export solve, OptimizationCache, DEFAULT_CALLBACK, DEFAULT_DATA, pareto_solutions
 export IncompatibleOptimizerError, OptimizerMissingError
 export OptimizationVerbosity
 
