@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/Optimization.jl",
     "ref": "dogfood",
-    "sha": "df2d291b2444c8acb2e58b82094285b4defc3fe2"
+    "sha": "a46ceb88c53bfca414d61f6ded790422beffce85"
   },
   "upstream": {
     "repo": "SciML/Optimization.jl",
     "ref": "master",
-    "sha": "ad249fb941ccff3e09f49e18f3348e3642746e08"
+    "sha": "5eb5eadf4d7201a69d130acff89b54c1261c86eb"
   },
-  "prepared_at": "2026-12-26T12:00:58Z",
+  "prepared_at": "2027-01-02T12:11:41Z",
   "problems": [
     {
       "id": "first-order-hessian",
@@ -48,6 +48,17 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "5eb5eadf4d7201a69d130acff89b54c1261c86eb",
+          "tests": [
+            "OptimizationOptimJL/test/core_tests.jl, issue #893 allocation regression",
+            "OptimizationOptimJL/test/core_tests.jl, out-of-place gradients with LBFGS and Newton with finite differences",
+            "OptimizationOptimJL/test/core_tests.jl, alg_spec"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 416 checks. The matrix product fix and the Optim allocation change replayed independently on upstream and reproduced the merged tree. Tested dogfood commit a46ceb88c53bfca414d61f6ded790422beffce85.",
+          "julia": "1.10.12"
+        },
         {
           "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
           "tests": [
@@ -153,6 +164,16 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "5eb5eadf4d7201a69d130acff89b54c1261c86eb",
+          "tests": [
+            "OptimizationBase/test/AD/adtests.jl, AutoEnzyme products with generated and user-supplied callbacks",
+            "Constraint Jacobian products"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 416 checks. The matrix product fix and the Optim allocation change replayed independently on upstream and reproduced the merged tree. Tested dogfood commit a46ceb88c53bfca414d61f6ded790422beffce85.",
+          "julia": "1.10.12"
+        },
         {
           "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
           "tests": [
@@ -264,6 +285,17 @@
       "requires": [],
       "validation": [
         {
+          "base": "5eb5eadf4d7201a69d130acff89b54c1261c86eb",
+          "tests": [
+            "AutoEnzyme with a user Jacobian and matrix decisions, in place and out of place",
+            "Matrix decisions with a ForwardDiff reverse product and a ReverseDiff forward product through materialized Jacobians",
+            "OptimizationBase/test/AD/dual_tolerant_tests.jl"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 416 checks. The matrix product fix and the Optim allocation change replayed independently on upstream and reproduced the merged tree. Tested dogfood commit a46ceb88c53bfca414d61f6ded790422beffce85.",
+          "julia": "1.10.12"
+        },
+        {
           "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
           "tests": [
             "AutoEnzyme with a user Jacobian and matrix decisions, in place and out of place",
@@ -314,6 +346,15 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "5eb5eadf4d7201a69d130acff89b54c1261c86eb",
+          "tests": [
+            "In-place constraint pullback preserves the caller’s multiplier and checks its length"
+          ],
+          "result": "passed",
+          "detail": "The focused suite passed 416 checks. The matrix product fix and the Optim allocation change replayed independently on upstream and reproduced the merged tree. Tested dogfood commit a46ceb88c53bfca414d61f6ded790422beffce85.",
+          "julia": "1.10.12"
+        },
         {
           "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
           "tests": [
@@ -449,6 +490,15 @@
       "requires": [],
       "validation": [
         {
+          "base": "5eb5eadf4d7201a69d130acff89b54c1261c86eb",
+          "tests": [
+            "Julia Pkg compatibility checks on the root, OptimizationBase and OptimizationLBFGSB Project.toml files"
+          ],
+          "result": "passed",
+          "detail": "All three ranges accept 0.9.5 and 0.10.2 and exclude 0.9.4 and 0.11.0. This checks package metadata only. Tested dogfood commit a46ceb88c53bfca414d61f6ded790422beffce85.",
+          "julia": "1.10.12"
+        },
+        {
           "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
           "tests": [
             "Julia Pkg compatibility checks on the root, OptimizationBase and OptimizationLBFGSB Project.toml files"
@@ -510,6 +560,15 @@
       "depends_on": [],
       "requires": [],
       "validation": [
+        {
+          "base": "5eb5eadf4d7201a69d130acff89b54c1261c86eb",
+          "tests": [
+            "Julia Pkg compatibility checks on the root, OptimizationBase and OptimizationLBFGSB Project.toml files"
+          ],
+          "result": "passed",
+          "detail": "All three ranges accept 0.9.5 and 0.10.2 and exclude 0.9.4 and 0.11.0. This checks package metadata only. Tested dogfood commit a46ceb88c53bfca414d61f6ded790422beffce85.",
+          "julia": "1.10.12"
+        },
         {
           "base": "ad249fb941ccff3e09f49e18f3348e3642746e08",
           "tests": [
